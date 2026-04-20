@@ -1,0 +1,116 @@
+:root {
+    --primary-color: #00b7af;
+    --dark-bg: #10181f;
+    --light-color: #ffffff;
+    --secondary-color: #6a7071;
+    --btn-bg: #1a252d;
+    --btn-hover: #25333f;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: var(--dark-bg);
+    color: var(--light-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+}
+
+.calculator-container {
+    width: 100%;
+    max-width: 400px;
+    padding: 20px;
+}
+
+.calculator {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: minmax(120px, auto) repeat(5, 100px);
+    gap: 10px;
+    background-color: #0b1116;
+    padding: 15px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.display {
+    grid-column: 1 / -1;
+    background-color: rgba(0, 0, 0, 0.3);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: space-around;
+    padding: 15px;
+    word-wrap: break-word;
+    word-break: break-all;
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+
+.previous-operand {
+    color: var(--secondary-color);
+    font-size: 1.2rem;
+}
+
+.current-operand {
+    color: var(--light-color);
+    font-size: 2.5rem;
+    font-weight: bold;
+}
+
+.btn {
+    cursor: pointer;
+    font-size: 1.5rem;
+    border: none;
+    outline: none;
+    background-color: var(--btn-bg);
+    color: var(--light-color);
+    border-radius: 10px;
+    transition: all 0.2s ease;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.btn:hover {
+    background-color: var(--btn-hover);
+}
+
+.btn:active {
+    transform: scale(0.95);
+}
+
+.btn-primary {
+    background-color: var(--primary-color);
+    color: var(--dark-bg);
+    font-weight: bold;
+}
+
+.btn-primary:hover {
+    background-color: #00d1c8;
+}
+
+.btn-secondary {
+    color: var(--primary-color);
+}
+
+.span-two {
+    grid-column: span 2;
+}
+
+@media (max-width: 480px) {
+    .calculator {
+        grid-template-rows: minmax(100px, auto) repeat(5, 70px);
+    }
+    .current-operand {
+        font-size: 2rem;
+    }
+}

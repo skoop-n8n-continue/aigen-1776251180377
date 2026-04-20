@@ -1,3 +1,8 @@
+/**
+ * Professional Calculator Logic
+ * Designed for Skoop Digital Signage
+ */
+
 class Calculator {
     constructor(previousOperandTextElement, currentOperandTextElement) {
         this.previousOperandTextElement = previousOperandTextElement;
@@ -12,14 +17,21 @@ class Calculator {
     }
 
     delete() {
-        if (this.currentOperand === '0') return;
+        if (this.currentOperand === '0' || this.currentOperand === 'Error') {
+            this.clear();
+            return;
+        }
         this.currentOperand = this.currentOperand.toString().slice(0, -1);
         if (this.currentOperand === '') this.currentOperand = '0';
     }
 
     appendNumber(number) {
         if (this.currentOperand === 'Error') this.clear();
+
+        // Prevent multiple decimals
         if (number === '.' && this.currentOperand.includes('.')) return;
+
+        // Handle leading zero
         if (this.currentOperand === '0' && number !== '.') {
             this.currentOperand = number.toString();
         } else {
@@ -30,9 +42,11 @@ class Calculator {
     chooseOperation(operation) {
         if (this.currentOperand === 'Error') return;
         if (this.currentOperand === '') return;
+
         if (this.previousOperand !== '') {
             this.compute();
         }
+
         this.operation = operation;
         this.previousOperand = this.currentOperand;
         this.currentOperand = '';
@@ -42,7 +56,9 @@ class Calculator {
         let computation;
         const prev = parseFloat(this.previousOperand);
         const current = parseFloat(this.currentOperand);
+
         if (isNaN(prev) || isNaN(current)) return;
+
         switch (this.operation) {
             case '+':
                 computation = prev + current;
@@ -51,9 +67,11 @@ class Calculator {
                 computation = prev - current;
                 break;
             case '×':
+            case '*':
                 computation = prev * current;
                 break;
             case '÷':
+            case '/':
                 if (current === 0) {
                     this.currentOperand = 'Error';
                     this.operation = undefined;
@@ -65,22 +83,33 @@ class Calculator {
             default:
                 return;
         }
-        this.currentOperand = computation.toString();
+
+        // Limit precision for display
+        if (computation.toString().length > 12) {
+            this.currentOperand = computation.toPrecision(10).toString();
+        } else {
+            this.currentOperand = computation.toString();
+        }
+
         this.operation = undefined;
         this.previousOperand = '';
     }
 
     getDisplayNumber(number) {
         if (number === 'Error') return 'Error';
+        if (number === '') return '';
+
         const stringNumber = number.toString();
         const integerDigits = parseFloat(stringNumber.split('.')[0]);
         const decimalDigits = stringNumber.split('.')[1];
+
         let integerDisplay;
         if (isNaN(integerDigits)) {
             integerDisplay = '';
         } else {
             integerDisplay = integerDigits.toLocaleString('en', { maximumFractionDigits: 0 });
         }
+
         if (decimalDigits != null) {
             return `${integerDisplay}.${decimalDigits}`;
         } else {
@@ -98,74 +127,78 @@ class Calculator {
     }
 }
 
-const numberButtons = document.querySelectorAll('[data-number]');
-const operationButtons = document.querySelectorAll('[data-operation]');
-const equalsButton = document.querySelector('[data-equals]');
-const deleteButton = document.querySelector('[data-delete]');
-const allClearButton = document.querySelector('[data-all-clear]');
-const previousOperandTextElement = document.getElementById('previous-operand');
-const currentOperandTextElement = document.getElementById('current-operand');
+// Initialize calculator
+document.addEventListener('DOMContentLoaded', () => {
+    const numberButtons = document.querySelectorAll('[data-number]');
+    const operationButtons = document.querySelectorAll('[data-operation]');
+    const equalsButton = document.querySelector('[data-equals]');
+    const deleteButton = document.querySelector('[data-delete]');
+    const allClearButton = document.querySelector('[data-all-clear]');
+    const previousOperandTextElement = document.getElementById('previous-operand');
+    const currentOperandTextElement = document.getElementById('current-operand');
 
-const calculator = new Calculator(previousOperandTextElement, currentOperandTextElement);
+    const calculator = new Calculator(previousOperandTextElement, currentOperandTextElement);
 
-numberButtons.forEach(button => {
-    button.addEventListener('click', () => {
-        calculator.appendNumber(button.innerText);
-        calculator.updateDisplay();
+    numberButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            calculator.appendNumber(button.innerText);
+            calculator.updateDisplay();
+        });
     });
-});
 
-operationButtons.forEach(button => {
-    button.addEventListener('click', () => {
-        calculator.chooseOperation(button.innerText);
-        calculator.updateDisplay();
+    operationButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            calculator.chooseOperation(button.innerText);
+            calculator.updateDisplay();
+        });
     });
-});
 
-equalsButton.addEventListener('click', button => {
-    calculator.compute();
-    calculator.updateDisplay();
-});
-
-allClearButton.addEventListener('click', button => {
-    calculator.clear();
-    calculator.updateDisplay();
-});
-
-deleteButton.addEventListener('click', button => {
-    calculator.delete();
-    calculator.updateDisplay();
-});
-
-// Keyboard support
-document.addEventListener('keydown', e => {
-    if ((e.key >= 0 && e.key <= 9) || e.key === '.') {
-        calculator.appendNumber(e.key);
-        calculator.updateDisplay();
-    }
-    if (e.key === '+' || e.key === '-') {
-        calculator.chooseOperation(e.key);
-        calculator.updateDisplay();
-    }
-    if (e.key === '*') {
-        calculator.chooseOperation('×');
-        calculator.updateDisplay();
-    }
-    if (e.key === '/') {
-        calculator.chooseOperation('÷');
-        calculator.updateDisplay();
-    }
-    if (e.key === 'Enter' || e.key === '=') {
-        e.preventDefault();
+    equalsButton.addEventListener('click', () => {
         calculator.compute();
         calculator.updateDisplay();
-    }
-    if (e.key === 'Backspace') {
-        calculator.delete();
-        calculator.updateDisplay();
-    }
-    if (e.key === 'Escape') {
+    });
+
+    allClearButton.addEventListener('click', () => {
         calculator.clear();
         calculator.updateDisplay();
-    }
+    });
+
+    deleteButton.addEventListener('click', () => {
+        calculator.delete();
+        calculator.updateDisplay();
+    });
+
+    // Keyboard support
+    document.addEventListener('keydown', e => {
+        if ((e.key >= '0' && e.key <= '9') || e.key === '.') {
+            calculator.appendNumber(e.key);
+            calculator.updateDisplay();
+        }
+        if (e.key === '+' || e.key === '-') {
+            calculator.chooseOperation(e.key);
+            calculator.updateDisplay();
+        }
+        if (e.key === '*') {
+            calculator.chooseOperation('×');
+            calculator.updateDisplay();
+        }
+        if (e.key === '/') {
+            e.preventDefault();
+            calculator.chooseOperation('÷');
+            calculator.updateDisplay();
+        }
+        if (e.key === 'Enter' || e.key === '=') {
+            e.preventDefault();
+            calculator.compute();
+            calculator.updateDisplay();
+        }
+        if (e.key === 'Backspace') {
+            calculator.delete();
+            calculator.updateDisplay();
+        }
+        if (e.key === 'Escape' || e.key === 'c' || e.key === 'C') {
+            calculator.clear();
+            calculator.updateDisplay();
+        }
+    });
 });
